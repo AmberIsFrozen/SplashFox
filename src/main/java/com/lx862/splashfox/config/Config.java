@@ -57,7 +57,7 @@ public class Config {
     }
 
     public Identifier getCustomImageId(String customPath) {
-        return Identifier.fromNamespaceAndPath("splashfox", "custom_img_" + customPath);
+        return SplashFox.id("custom_img_" + customPath);
     }
 
     public static void writeConfig(Config instance) {

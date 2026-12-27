@@ -7,12 +7,12 @@ import com.lx862.splashfox.SplashFox;
 import com.lx862.splashfox.render.FoxRenderer;
 import com.lx862.splashfox.screen.widget.SplashFoxSlider;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.CommonColors;
 
@@ -42,7 +42,7 @@ public class ConfigScreen extends Screen {
         int curY = 40;
         List<ConfigScreenLabel> labels = new ArrayList<>();
 
-        Button chooseImageButton = new Button.Builder(Component.translatable("splashfox.gui.choose"), (d) -> {
+        Button chooseImageButton = Button.builder(Component.translatable("splashfox.gui.choose"), (d) -> {
             ChooseImageScreen chooseImageScreen = new ChooseImageScreen(this, tmpConfigInstance);
             minecraft.gui.setScreen(chooseImageScreen);
         }).pos(getX(100, ScreenAlignment.RIGHT), curY).width(100).build();
@@ -99,7 +99,7 @@ public class ConfigScreen extends Screen {
 
         curY += 20;
 
-        Button positionButton = new Button.Builder(Component.translatable("splashfox.gui.position." + tmpConfigInstance.position.toString()), (d) -> {
+        Button positionButton = Button.builder(Component.translatable("splashfox.gui.position." + tmpConfigInstance.position.toString()), (d) -> {
             int index = tmpConfigInstance.position.ordinal();
             ImagePosition[] imagePositions = Arrays.stream(ImagePosition.values()).filter(e -> e.selectable).toArray(ImagePosition[]::new);
             tmpConfigInstance.position = imagePositions[(index + 1) % imagePositions.length];
@@ -109,12 +109,12 @@ public class ConfigScreen extends Screen {
         labels.add(ConfigScreenLabel.create("splashfox.gui.position", curY));
         addRenderableWidget(positionButton);
 
-        Button discardButton = new Button.Builder(Component.translatable("splashfox.gui.discard_config"),
+        Button discardButton = Button.builder(Component.translatable("splashfox.gui.discard_config"),
                 (d) -> onClose()
         ).pos(getX((MAX_WIDTH/2), ScreenAlignment.LEFT), this.height - 30).width(MAX_WIDTH / 2).build();
         addRenderableWidget(discardButton);
 
-        Button saveButton = new Button.Builder(Component.translatable("splashfox.gui.save_config"), (d) -> {
+        Button saveButton = Button.builder(Component.translatable("splashfox.gui.save_config"), (d) -> {
             Config.needUpdateTexture = true;
             Config.writeConfig(tmpConfigInstance);
             SplashFox.config = Config.readConfig();
@@ -131,16 +131,16 @@ public class ConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, delta);
-        elapsed += delta;
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        elapsed += graphics.deltaTracker().getRealtimeDeltaTicks();
 
         // Render fox preview :D
-        foxRenderer.render(minecraft, guiGraphics, ImagePosition.GUI_PREVIEW, tmpConfigInstance, mouseX, mouseY, elapsed, 1.0f);
+        foxRenderer.render(minecraft, graphics, ImagePosition.GUI_PREVIEW, tmpConfigInstance, graphics.mouseX(), graphics.mouseY(), elapsed, 1.0f);
 
-        guiGraphics.centeredText(font, title, this.width / 2, 12, CommonColors.WHITE);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, Screen.HEADER_SEPARATOR, 0, 30, 0.0F, 0.0F, this.width, 2, 32, 2);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, Screen.FOOTER_SEPARATOR, 0, this.height - 40, 0.0F, 0.0F, this.width, 2, 32, 2);
+        graphics.centeredText(font, title, this.width / 2, 12, CommonColors.WHITE);
+        graphics.blit(GuiPipeline.TEXTURED, Screen.HEADER_SEPARATOR, 0, 30, 0.0F, 0.0F, this.width, 2, 32, 2);
+        graphics.blit(GuiPipeline.TEXTURED, Screen.FOOTER_SEPARATOR, 0, this.height - 40, 0.0F, 0.0F, this.width, 2, 32, 2);
     }
 
     @Override

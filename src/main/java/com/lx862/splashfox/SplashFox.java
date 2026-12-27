@@ -2,6 +2,7 @@ package com.lx862.splashfox;
 
 import com.lx862.splashfox.config.Config;
 import net.fabricmc.api.ClientModInitializer;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -12,5 +13,9 @@ public class SplashFox implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		config = Config.readConfig();
+	}
+
+	public static Identifier id(String path) {
+		return Identifier.fromNamespaceAndPath("splashfox", path);
 	}
 }

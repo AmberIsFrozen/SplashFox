@@ -3,9 +3,9 @@ package com.lx862.splashfox.screen;
 import com.lx862.splashfox.config.Config;
 import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 
 public class ChooseImageScreen extends Screen {
@@ -24,7 +24,7 @@ public class ChooseImageScreen extends Screen {
         super.init();
         Window window = minecraft.getWindow();
 
-        Button doneButton = new Button.Builder(Component.translatable("splashfox.gui.done"), (btn) -> this.onClose())
+        Button doneButton = Button.builder(Component.translatable("splashfox.gui.done"), (btn) -> this.onClose())
                 .size(200, 20)
                 .pos((window.getGuiScaledWidth() / 2) - (200 / 2), window.getGuiScaledHeight() - 30)
                 .build();
@@ -41,14 +41,14 @@ public class ChooseImageScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
 
         graphics.centeredText(font, title, width / 2, 10, 0xFFFFFFFF);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, Screen.HEADER_SEPARATOR, 0, 30 - 2, 0.0F, 0.0F, this.width, 2, 32, 2);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, Screen.FOOTER_SEPARATOR, 0, height - 40, 0.0F, 0.0F, this.width, 2, 32, 2);
+        graphics.blit(GuiPipeline.TEXTURED, Screen.HEADER_SEPARATOR, 0, 30 - 2, 0.0F, 0.0F, this.width, 2, 32, 2);
+        graphics.blit(GuiPipeline.TEXTURED, Screen.FOOTER_SEPARATOR, 0, height - 40, 0.0F, 0.0F, this.width, 2, 32, 2);
 
-        chooseImageWidget.extractRenderState(graphics, mouseX, mouseY, delta);
+        chooseImageWidget.extractRenderState(graphics);
     }
 
     @Override

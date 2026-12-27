@@ -2,17 +2,15 @@ package com.lx862.splashfox.render;
 
 import com.lx862.splashfox.config.Config;
 import com.lx862.splashfox.data.ImagePosition;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.CommonColors;
 import org.joml.Matrix3x2fStack;
 
 public class FoxRenderer {
-    private static final RenderPipeline GUI_NO_CULL = RenderPipelines.register(RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET).withLocation("pipeline/gui_textured").withCull(false).build());
     private double shiftY = 0;
     private double animationProgress = 0;
 
@@ -68,11 +66,6 @@ public class FoxRenderer {
         matrices.pushMatrix();
         matrices.translate((float)x, (float)y);
 
-        if(flipped) {
-            matrices.scale(-1, 1);
-            matrices.translate(-size, 0);
-        }
-
         if(wobbly && animationProgress <= 0) {
             // Deform the fox
             float deformScale = (float)(animationProgress * (config.dropHeight * 0.75));
@@ -81,7 +74,7 @@ public class FoxRenderer {
             matrices.translate(-(size / 2f), -size);
         }
 
-        guiGraphics.blit(GUI_NO_CULL, foxImage, 0, 0, 0, 0, (int)size, (int)size, (int)size, (int)size, ARGB.color(alpha, CommonColors.WHITE));
+        guiGraphics.blit(GuiPipeline.TEXTURED, foxImage, 0, 0, flipped ? (int)size : 0, 0, (int)size, (int)size, (int)size * (flipped ? -1 : 1), (int)size, (int)size, (int)size, ARGB.color(alpha, CommonColors.WHITE));
         matrices.popMatrix();
 
         animationProgress = getBounceProgress(speedFactor, elapsed / 10, wobbly);

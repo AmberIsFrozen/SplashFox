@@ -2,7 +2,7 @@ package com.lx862.splashfox.screen;
 
 import com.lx862.splashfox.SplashFox;
 import com.lx862.splashfox.config.Config;
-import com.lx862.splashfox.data.FileSystemResourceTexture;
+import com.lx862.splashfox.data.FileSystemResourceTextureProvider;
 import com.lx862.splashfox.screen.widget.ChooseButton;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -110,9 +110,9 @@ public class ChooseImageWidget extends AbstractWidget {
     public ChooseButton addImageButton(Path filePath, boolean custom) {
         String fileName = filePath.getFileName().toString();
         String fileNameNoExtension = FilenameUtils.removeExtension(fileName);
-        Identifier imageId = custom ? sessionInstance.getCustomImageId(fileName) : Identifier.fromNamespaceAndPath("splashfox", "textures/gui/" + fileName);
+        Identifier imageId = custom ? sessionInstance.getCustomImageId(fileName) : SplashFox.id("textures/gui/" + fileName);
         if(custom) {
-            Minecraft.getInstance().getTextureManager().registerAndLoad(imageId, new FileSystemResourceTexture(fileName, imageId));
+            Minecraft.getInstance().getTextureManager().registerProvider(imageId, new FileSystemResourceTextureProvider(fileName));
         }
 
         ChooseButton chooseButton = new ChooseButton(0, 0, BUTTON_SIZE, BUTTON_SIZE, initialSelection.equals(custom ? fileName : imageId.toString()), imageId, e -> {
@@ -135,12 +135,12 @@ public class ChooseImageWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         graphics.enableScissor(getX(), getY(), getX() + getWidth(), getY() + getHeight());
 
         for(Button button : subWidgets) {
-            final boolean buttonInVisibleArea = mouseY >= 30 && mouseY <= Minecraft.getInstance().getWindow().getGuiScaledHeight() - 40;
-            button.extractRenderState(graphics, mouseX, mouseY, delta);
+            final boolean buttonInVisibleArea = graphics.mouseY() >= 30 && graphics.mouseY() <= Minecraft.getInstance().getWindow().getGuiScaledHeight() - 40;
+            button.extractRenderState(graphics);
             button.active = buttonInVisibleArea;
         }
 
@@ -165,7 +165,7 @@ public class ChooseImageWidget extends AbstractWidget {
         boolean bl = super.keyPressed(keyInput);
 
         for(ChooseButton chooseButton : subWidgets) {
-            if(chooseButton.isHoveredOrFocused()) {
+            if(chooseButton.isHovered() || chooseButton.isFocused()) {
                 int highestY = chooseButton.getY() - ChooseButton.PADDING;
                 int lowestY = chooseButton.getY() + chooseButton.getHeight() + ChooseButton.PADDING;
                 if(lowestY > height + scrolledOffset) {
